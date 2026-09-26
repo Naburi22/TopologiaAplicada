@@ -60,7 +60,20 @@ class ComplejoSimplicial:
     La estrella de tau es el conjunto de todas las cocaras de tau,
     es decir, todas las caras que contienen a tau.
     """
-    def estrella(self): pass
+    def estrella(self, tau):
+        caras = self.caras()
+        estrella = set()
+        for cara in caras:
+            if tau in cara:
+                estrella.add(cara)
+        return estrella
+
+    def c_estrella(self, tau, caras):
+            estrella = set()
+            for cara in caras:
+                if tau in cara:
+                    estrella.add(cara)
+            return estrella
     
     """
     TODO: Implementar función link.
@@ -71,7 +84,16 @@ class ComplejoSimplicial:
     La estrella cerrada de tau es el subcomplejo más pequeño que
     contiene a la estrella de tau.
     """
-    def link(self): pass
+    def link(self, tau): 
+        caras = self.caras()
+        estrella = self.c_estrella(tau, caras)
+        link = set()
+        for cara in caras:
+            if cara not in estrella:
+                link.add(cara)
+        return link
 
-complejo = ComplejoSimplicial([(2, 3, 4, 5)])
-print(complejo.caras())
+complejo = ComplejoSimplicial([(2, 3), (3,), (5, 6, 7), (2, 3, 4, 5)])
+# print(complejo.caras())
+print("Estrella: ", complejo.estrella(3))
+print("Link: ", complejo.link(3))
