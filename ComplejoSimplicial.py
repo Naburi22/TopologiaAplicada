@@ -25,19 +25,34 @@ class ComplejoSimplicial:
                         nueva_cara = (simplice[i],) + simplice[j:k]
                         caras.add(nueva_cara)
         return sorted(caras)
-    
+
+    # def caras(self):
+    #     caras = set()
+    #     for i in range(0, self.dimension()):
+    #         # Incluimos los elementos de la lista en el set
+    #         caras.update(self.n_caras(i)) 
+    #     return sorted(caras)
     """
     ? Si hay alguna manera de calcular solo las caras de cierta dimensión
     ? en vez de calcular todas y luego filtrar escucho sugerencias.
     """
     def n_caras(self, dimension):
-        caras = self.caras()
         n_caras = set()
-        for cara in caras:
-            if len(cara) - 1 == dimension:
-                n_caras.add(cara)
+        for simplice in self.simplices:
+            if len(simplice) >= dimension + 1:
+                self.n_caras_aux((), tuple(simplice), dimension, n_caras)
         return sorted(n_caras)
 
+    def n_caras_aux(self, head, rest, dimension, caras):
+        if len(head) == dimension + 1:
+            caras.add(head)
+        elif not rest:
+            return
+        else:
+            self.n_caras_aux(head + (rest[0],), rest[1:], dimension, caras)
+            self.n_caras_aux(head, rest[1:], dimension, caras)
+
+        return sorted(caras)
     # TODO: ver diapos de la clase 1 y el ejemplo del notebook de complejos simpliciales
     
     """
@@ -57,3 +72,6 @@ class ComplejoSimplicial:
     contiene a la estrella de tau.
     """
     def link(self): pass
+
+complejo = ComplejoSimplicial([(2, 3, 4, 5)])
+print(complejo.caras())
