@@ -12,6 +12,9 @@ class ComplejoSimplicial:
     ? Capaz hay una manera de juntar las caras de dimensión 0 y las
     ? de dimensión mayor a 0 en un solo for, pero no se me ocurre cómo.
     """
+    
+    # Pura combinatoria. (Variaciones?)
+    
     def caras(self):
         caras = set()
         for simplice in self.simplices:
@@ -53,6 +56,7 @@ class ComplejoSimplicial:
             self.n_caras_aux(head, rest[1:], dimension, caras)
 
         return sorted(caras)
+    
     # TODO: ver diapos de la clase 1 y el ejemplo del notebook de complejos simpliciales
     
     """
@@ -69,11 +73,11 @@ class ComplejoSimplicial:
         return estrella
 
     def c_estrella(self, tau, caras):
-            estrella = set()
-            for cara in caras:
-                if tau in cara:
-                    estrella.add(cara)
-            return estrella
+        estrella = set()
+        for cara in caras:
+            if tau in cara:
+                estrella.add(cara)
+        return estrella
     
     """
     TODO: Implementar función link.
@@ -92,8 +96,28 @@ class ComplejoSimplicial:
             if cara not in estrella:
                 link.add(cara)
         return link
-
-complejo = ComplejoSimplicial([(2, 3), (3,), (5, 6, 7), (2, 3, 4, 5)])
-# print(complejo.caras())
-print("Estrella: ", complejo.estrella(3))
-print("Link: ", complejo.link(3))
+    
+    def euler(self):
+        euler = 0
+        for i in range(self.dimension()):
+            euler += (-1)**i * len(self.n_caras(i))
+        return euler
+    
+    def componentes_conexas(self):
+        vertices = list()
+        for vertice in self.n_caras(0):
+            vertices.append(vertice[0])
+        visitados = set()
+        caras = self.caras()
+        componentes = 0
+        
+        for i in range(len(vertices)):
+            if vertices[i] not in visitados:
+                visitados.add(vertices[i])
+                componentes += 1
+                for cara in caras:
+                    if vertices[i] in cara:
+                        for vertice in cara:
+                            visitados.add(vertice)
+                            
+        return componentes
