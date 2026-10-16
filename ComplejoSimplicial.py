@@ -1,51 +1,50 @@
 class ComplejoSimplicial:
     def __init__(self, listaTuplas):
-        self.simplices = listaTuplas
+        self.mapaSimplices = {0.0: listaTuplas}
+        
+    def getSimplices(self):
+        res = list()
+        
+        for lista in self.mapaSimplices.values():
+            res += lista
+        return res
+    
+    def getSimplicesFlotante(self, flotante):
+        res = list()
+        
+        for key in self.mapaSimplices:
+            if key <= flotante:
+                res += self.mapaSimplices[key]
+        return res
 
     def dimension(self):
-        dimension = 0
-        for simplice in self.simplices:
-            dimension = max(len(simplice) - 1, dimension)
-        return dimension
+            dimension = 0
+            for simplice in self.getSimplices():
+                dimension = max(len(simplice) - 1, dimension)
+            return dimension
 
-    """
-    ? Capaz hay una manera de juntar las caras de dimensión 0 y las
-    ? de dimensión mayor a 0 en un solo for, pero no se me ocurre cómo.
-    """
-    
-    # Pura combinatoria. (Variaciones?)
-    
+    # Variaciones de n elementos de 3 en 3 (?)
     def caras(self):
-        caras = set()
-        for simplice in self.simplices:
-            # Incluimos los vértices
-            for i in range(len(simplice)):
-                caras.add((simplice[i],))
-            # Incluimos caras de dimensión mayor que 0
-            for i in range(len(simplice)):
-                for j in range(i+1, len(simplice)):
-                    for k in range(len(simplice), j - 1, -1):
-                        nueva_cara = (simplice[i],) + simplice[j:k]
-                        caras.add(nueva_cara)
-        return sorted(caras)
-
-    # def caras(self):
-    #     caras = set()
-    #     for i in range(0, self.dimension()):
-    #         # Incluimos los elementos de la lista en el set
-    #         caras.update(self.n_caras(i)) 
-    #     return sorted(caras)
-    """
-    ? Si hay alguna manera de calcular solo las caras de cierta dimensión
-    ? en vez de calcular todas y luego filtrar escucho sugerencias.
-    """
+            caras = set()
+            for simplice in self.getSimplices():
+                # Incluimos los vértices
+                for i in range(len(simplice)):
+                    caras.add((simplice[i],))
+                # Incluimos caras de dimensión mayor que 0
+                for i in range(len(simplice)):
+                    for j in range(i+1, len(simplice)):
+                        for k in range(len(simplice), j - 1, -1):
+                            nueva_cara = (simplice[i],) + simplice[j:k]
+                            caras.add(nueva_cara)
+            return sorted(caras)
+        
     def n_caras(self, dimension):
-        n_caras = set()
-        for simplice in self.simplices:
-            if len(simplice) >= dimension + 1:
-                self.n_caras_aux((), tuple(simplice), dimension, n_caras)
-        return sorted(n_caras)
-
+            n_caras = set()
+            for simplice in self.getSimplices():
+                if len(simplice) >= dimension + 1:
+                    self.n_caras_aux((), tuple(simplice), dimension, n_caras)
+            return sorted(n_caras)
+    
     def n_caras_aux(self, head, rest, dimension, caras):
         if len(head) == dimension + 1:
             caras.add(head)
@@ -58,26 +57,14 @@ class ComplejoSimplicial:
         return sorted(caras)
     
     # TODO: ver diapos de la clase 1 y el ejemplo del notebook de complejos simpliciales
-    
+        
     """
     TODO: Implementar función estrella.
     La estrella de tau es el conjunto de todas las cocaras de tau,
     es decir, todas las caras que contienen a tau.
     """
     def estrella(self, tau):
-        caras = self.caras()
-        estrella = set()
-        for cara in caras:
-            if tau in cara:
-                estrella.add(cara)
-        return estrella
-
-    def c_estrella(self, tau, caras):
-        estrella = set()
-        for cara in caras:
-            if tau in cara:
-                estrella.add(cara)
-        return estrella
+        pass
     
     """
     TODO: Implementar función link.
@@ -89,20 +76,14 @@ class ComplejoSimplicial:
     contiene a la estrella de tau.
     """
     def link(self, tau): 
-        caras = self.caras()
-        estrella = self.c_estrella(tau, caras)
-        link = set()
-        for cara in caras:
-            if cara not in estrella:
-                link.add(cara)
-        return link
+        pass
     
     def euler(self):
         euler = 0
         for i in range(self.dimension()):
             euler += (-1)**i * len(self.n_caras(i))
         return euler
-    
+        
     def componentes_conexas(self):
         vertices = list()
         for vertice in self.n_caras(0):
@@ -121,3 +102,28 @@ class ComplejoSimplicial:
                             visitados.add(vertice)
                             
         return componentes
+    
+    """
+    Al introducir un simplice que ya existe en el complejo se actualiza
+    su flotante si es menor que el original. (Decisión de diseño)
+    """
+    def insert(self, lista, flotante):
+        if flotante not in self.mapaSimplices:
+            self.mapaSimplices[flotante] = list()
+        listaFlotante = self.mapaSimplices[flotante]
+        for simplice in lista:
+            key = self.contains(simplice)
+            if key is not None:
+                if key > flotante:
+                    self.mapaSimplices[key].remove(simplice)
+                    listaFlotante.append(simplice)
+            else:
+                listaFlotante.append(simplice)
+        listaFlotante.sort(key = len)
+        self.mapaSimplices = dict(sorted(self.mapaSimplices.items()))
+
+    def contains(self, simplice):
+        for key in self.mapaSimplices:
+            if simplice in self.mapaSimplices[key]:
+                return key
+        return None
