@@ -1,49 +1,37 @@
 class ComplejoSimplicial:
     def __init__(self, listaTuplas):
         self.mapaSimplices = {0.0: listaTuplas}
-        
-    def getSimplices(self):
-        res = list()
-        
-        for lista in self.mapaSimplices.values():
-            res += lista
-        return res
-    
-    def getSimplicesFlotante(self, flotante):
-        res = list()
-        
-        for key in self.mapaSimplices:
-            if key <= flotante:
-                res += self.mapaSimplices[key]
-        return res
 
     def dimension(self):
-            dimension = 0
-            for simplice in self.getSimplices():
-                dimension = max(len(simplice) - 1, dimension)
-            return dimension
+        dimension = 0
+        
+        for simplice in self.getSimplices():
+            dimension = max(len(simplice) - 1, dimension)
+        return dimension
 
-    # Variaciones de n elementos de 3 en 3 (?)
+    # Combinaciones de vértices contiguos
     def caras(self):
-            caras = set()
-            for simplice in self.getSimplices():
-                # Incluimos los vértices
-                for i in range(len(simplice)):
-                    caras.add((simplice[i],))
-                # Incluimos caras de dimensión mayor que 0
-                for i in range(len(simplice)):
-                    for j in range(i+1, len(simplice)):
-                        for k in range(len(simplice), j - 1, -1):
-                            nueva_cara = (simplice[i],) + simplice[j:k]
-                            caras.add(nueva_cara)
-            return sorted(caras)
+        caras = set()
+        
+        for simplice in self.getSimplices():
+            # Incluimos los vértices
+            for i in range(len(simplice)):
+                caras.add((simplice[i],))
+            # Incluimos caras de dimensión mayor que 0
+            for i in range(len(simplice)):
+                for j in range(i+1, len(simplice)):
+                    for k in range(len(simplice), j - 1, -1):
+                        nueva_cara = (simplice[i],) + simplice[j:k]
+                        caras.add(nueva_cara)
+        return sorted(caras)
         
     def n_caras(self, dimension):
-            n_caras = set()
-            for simplice in self.getSimplices():
-                if len(simplice) >= dimension + 1:
-                    self.n_caras_aux((), tuple(simplice), dimension, n_caras)
-            return sorted(n_caras)
+        n_caras = set()
+        
+        for simplice in self.getSimplices():
+            if len(simplice) >= dimension + 1:
+                self.n_caras_aux((), tuple(simplice), dimension, n_caras)
+        return sorted(n_caras)
     
     def n_caras_aux(self, head, rest, dimension, caras):
         if len(head) == dimension + 1:
@@ -55,31 +43,37 @@ class ComplejoSimplicial:
             self.n_caras_aux(head, rest[1:], dimension, caras)
 
         return sorted(caras)
-    
-    # TODO: ver diapos de la clase 1 y el ejemplo del notebook de complejos simpliciales
         
-    """
-    TODO: Implementar función estrella.
-    La estrella de tau es el conjunto de todas las cocaras de tau,
-    es decir, todas las caras que contienen a tau.
-    """
     def estrella(self, tau):
-        pass
-    
-    """
-    TODO: Implementar función link.
-    El link de tau es el conjunto de todos los símplices de tau 
-    cuya intersección con la estrella cerrada de tau es vacía.
-    (es como el borde de la estrella cerrada de tau??)
-    
-    La estrella cerrada de tau es el subcomplejo más pequeño que
-    contiene a la estrella de tau.
-    """
+        res = set()
+        res.add(tau)
+        dimension_tau = len(tau) - 1
+        
+        for i in range(dimension_tau + 1, self.dimension() + 1):
+            for cara in self.n_caras(i):
+                if set(tau).issubset(set(cara)):
+                    res.add(cara)
+        return sorted(res)
+
+    def estrella_cerrada(self, tau):
+        res = set()
+        res.add(tau)
+        estrella_tau = ComplejoSimplicial(list(self.estrella(tau)))
+        return estrella_tau.caras()
+        
     def link(self, tau): 
-        pass
-    
+        estrella_cerrada_tau = self.estrella_cerrada(tau)
+        vertices_tau = set(tau)
+        res = set()
+        
+        for cara in estrella_cerrada_tau:
+            if not vertices_tau.intersection(set(cara)):
+                res.add(cara)
+        return sorted(res)
+
     def euler(self):
         euler = 0
+        
         for i in range(self.dimension()):
             euler += (-1)**i * len(self.n_caras(i))
         return euler
@@ -125,5 +119,26 @@ class ComplejoSimplicial:
     def contains(self, simplice):
         for key in self.mapaSimplices:
             if simplice in self.mapaSimplices[key]:
+                return key
+        return None
+    
+    def getSimplices(self):
+        res = list()
+        
+        for lista in self.mapaSimplices.values():
+            res += lista
+        return res
+
+    def filtracion(self, flotante):
+        res = list()
+        
+        for key in self.mapaSimplices:
+            if key <= flotante:
+                res += self.mapaSimplices[key]
+        return res
+    
+    def umbral(self, tau):
+        for key in self.mapaSimplices:
+            if tau in self.mapaSimplices[key]:
                 return key
         return None
