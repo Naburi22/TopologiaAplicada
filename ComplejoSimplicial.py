@@ -3,7 +3,7 @@ class ComplejoSimplicial:
         self.mapaSimplices = {0.0: listaTuplas}
     
     def __str__(self):
-        return str(self.get_simplices())
+        return str(sorted(self.get_simplices()))
 
     def dimension(self):
         dimension = 0
@@ -28,22 +28,29 @@ class ComplejoSimplicial:
                         caras.add(nueva_cara)
         return sorted(caras)
         
-    def n_caras(self, dimension):
+    def n_caras(self, n):
         n_caras = set()
         
+        # Si no existen caras de esa dimensión devolvemos una lista con una tupla vacía.
+        # ! PREGUNTAR AL PROFE
+        # ? Sin esta comprobación n_caras(-1) devolvía lo mismo, lo que facilitó los cálculos para matriz_borde, pero hemos decidido añadirla para facilitar los cálculos en cualquier otro caso extremo, ¿tiene sentido?
+        if n > self.dimension() or n < 0:
+            n_caras.add(())
+            return sorted(n_caras)
+        
         for simplice in self.get_simplices():
-            if len(simplice) >= dimension + 1:
-                self.n_caras_aux((), tuple(simplice), dimension, n_caras)
+            if len(simplice) >= n + 1:
+                self.n_caras_aux((), tuple(simplice), n, n_caras)
         return sorted(n_caras)
     
-    def n_caras_aux(self, head, rest, dimension, caras):
-        if len(head) == dimension + 1:
+    def n_caras_aux(self, head, rest, n, caras):
+        if len(head) == n + 1:
             caras.add(head)
         elif not rest:
             return
         else:
-            self.n_caras_aux(head + (rest[0],), rest[1:], dimension, caras)
-            self.n_caras_aux(head, rest[1:], dimension, caras)
+            self.n_caras_aux(head + (rest[0],), rest[1:], n, caras)
+            self.n_caras_aux(head, rest[1:], n, caras)
 
         return sorted(caras)
 
@@ -152,13 +159,13 @@ class ComplejoSimplicial:
         return None
     
     def matriz_borde(self, p):
+        """
+        ! PREGUNTAR AL PROFE
+        ? Si calculamos la matriz borde de dimensión 0 del tetraedro debería dar: [0, 0, 0, 0]. Esto lo conseguimos de forma automática ya que n_caras devuelve una lista con una tupla vacía [()] si no hay caras de esa dimensión. Los cálculos para la matriz borde de dimensiones 0 y 3 (en este caso) son correctas. ¿Tiene sentido calcular la matriz borde para dimensiones aún más altas y bajas? Al calcular la forma normal de Smith el caso base en estas matrices extremas es: B = 0, Z = 1.para estas matrices no utilizaríamos Z así que no vamos a devolver nada extraño, ¿tienen sentido estos valores? Al menos el de B concuerda con los cálculos esperados.
+        """
         n_caras_p = self.n_caras(p)
         n_caras_p_menos_1 = self.n_caras(p - 1)
         output = []
-        
-        # Si no hay caras de dimensión p o p-1, la matriz es vacía.
-        if len(n_caras_p) == 0 or len(n_caras_p_menos_1) == 0:
-            return output
         
         for i in range(len(n_caras_p_menos_1)):
             fila = []
@@ -171,9 +178,13 @@ class ComplejoSimplicial:
         return output
     
     def print_matriz(self, matriz):
-        for fila in matriz:
-            print(list(fila))
-            
+        string = ""
+        for ind_fila in range(len(matriz)):
+            for ind_columna in range(len(matriz[0])):
+                string = string + str(matriz[ind_fila][ind_columna]) + " "
+            string +="\n"
+        print(string)
+    
     def permutar_fila(self, matriz, ind_1, ind_2):
         fila = matriz[ind_1]
         matriz[ind_1] = matriz[ind_2]
@@ -217,16 +228,6 @@ class ComplejoSimplicial:
                 matriz = self.sumar_columna_matriz(matriz, ind_diagonal, ind_columna)
 
     def forma_normal_Smith(self, matriz):
-        # Si la matriz es vacía, devolvemos la matriz y 0, 0.
-        """
-        ! PREGUNTAR AL PROFE
-        ? ¿Tiene sentido calcular Zp y Bp si no hay caras de dimensión p o p-1?
-        ? Tiene sentido que la matriz sea vacía, pero no sé si tiene sentido calcular Zp y Bp.
-        ? ¿Qué deberíamos devolver en ese caso?
-        """
-        if(len(matriz) == 0 or len(matriz[0]) == 0):
-            return [matriz, 0, 0]
-        
         b = 0
         z = len(matriz[0])
         pos = self.hay_unos(matriz, 0, 0)
