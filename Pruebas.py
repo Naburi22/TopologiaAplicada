@@ -15,7 +15,7 @@ print("Toro (triangulación clásica): ", toro1, "\n  Betti(0) = ", toro1.betti(
 toro2 = ComplejoSimplicial.ComplejoSimplicial([(1,2,3), (1,2,4), (1,3,7), (1,4,5), (1,5,6), (1,6,7), (2,3,6), (2,4,7), (2,5,6), (2,5,7), (3,4,5), (3,4,6), (3,5,7), (4,6,7)])
 print("Toro (triangulación minimal): ", toro2, "\n  Betti(0) = ", toro2.betti(0), "\n  Betti(1) = ", toro2.betti(1), "\n  Betti(2) = ", toro2.betti(2))
 
-# TODO: Hallar triangulación de la botella de Klein.
+# TODO: Hallar triangulación de la botella de Klein. Clase 2 diapo 37.
 botella_klein = ComplejoSimplicial.ComplejoSimplicial([])
 
 anillo = ComplejoSimplicial.ComplejoSimplicial([(1,2,4), (1,3,6), (1,4,6), (2,3,5), (2,4,5), (3,5,6)])
@@ -24,10 +24,10 @@ print("Anillo: ", anillo, "\n  Betti(0) = ", anillo.betti(0), "\n  Betti(1) = ",
 plano_proyectivo = ComplejoSimplicial.ComplejoSimplicial([(1,2,6), (2,3,4), (1,3,4), (1,2,5), (2,3,5), (1,3,6), (2,4,6), (1,4,5), (3,5,6), (4,5,6)])
 print("Plano Proyectivo: ", plano_proyectivo, "\n  Betti(0) = ", plano_proyectivo.betti(0), "\n  Betti(1) = ", plano_proyectivo.betti(1), "\n  Betti(2) = ", plano_proyectivo.betti(2))
 
-# TODO: Hallar triangulación del sombrero del asno.
+# TODO: Hallar triangulación del sombrero del asno. Clase 3 diapo 49.
 sombrero_asno = ComplejoSimplicial.ComplejoSimplicial([])
 
-# TODO: Hallar triangulación del doble toro.
+# TODO: Hallar triangulación del doble toro. Buscarnos la vida.
 doble_toro = ComplejoSimplicial.ComplejoSimplicial([])
 
 # Complejo Simplicial de las diapositivas de clase, ver PDF Clase 7, diapositiva 4.

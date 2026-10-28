@@ -159,10 +159,6 @@ class ComplejoSimplicial:
         return None
     
     def matriz_borde(self, p):
-        """
-        ! PREGUNTAR AL PROFE
-        ? Si calculamos la matriz borde de dimensión 0 del tetraedro debería dar: [0, 0, 0, 0]. Esto lo conseguimos de forma automática ya que n_caras devuelve una lista con una tupla vacía [()] si no hay caras de esa dimensión. Los cálculos para la matriz borde de dimensiones 0 y 3 (en este caso) son correctas. ¿Tiene sentido calcular la matriz borde para dimensiones aún más altas y bajas? Al calcular la forma normal de Smith el caso base en estas matrices extremas es: B = 0, Z = 1.para estas matrices no utilizaríamos Z así que no vamos a devolver nada extraño, ¿tienen sentido estos valores? Al menos el de B concuerda con los cálculos esperados.
-        """
         n_caras_p = self.n_caras(p)
         n_caras_p_menos_1 = self.n_caras(p - 1)
         output = []
@@ -229,7 +225,6 @@ class ComplejoSimplicial:
 
     def forma_normal_Smith(self, matriz):
         b = 0
-        z = len(matriz[0])
         pos = self.hay_unos(matriz, 0, 0)
         
         while(pos != (-1, -1)):
@@ -239,9 +234,9 @@ class ComplejoSimplicial:
                 matriz = self.permutar_columna(matriz, b, pos[1])
             self.limpiar_fila_y_columna(matriz, b)
             b += 1
-            z -= 1
             pos = self.hay_unos(matriz, b, b)
-        return [matriz, b, z]
+            
+        return [matriz, b, len(matriz[0] - b)]
 
     def hay_unos(self, matriz, f_inicial, col_inicial):
         for fila in range(f_inicial, len(matriz)):
@@ -251,6 +246,9 @@ class ComplejoSimplicial:
         return (-1, -1)
     
     def betti(self, p):
+        if p < 0 or p > self.dimension():
+            return 0
+        
         z = self.forma_normal_Smith(self.matriz_borde(p))[2]
         b = self.forma_normal_Smith(self.matriz_borde(p + 1))[1]
         return z - b
