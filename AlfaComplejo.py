@@ -24,7 +24,7 @@ class AlfaComplejo:
             radio_puntos_1_3 = self.distancia_euclidea(self.puntos[triangulo[0]], self.puntos[triangulo[2]])/2
             radio_puntos_2_3 = self.distancia_euclidea(self.puntos[triangulo[1]], self.puntos[triangulo[2]])/2
             radio_circ_puntos = self.radio_circunferencia(self.puntos[triangulo[0]], self.puntos[triangulo[1]], self.puntos[triangulo[2]])
-            
+
             if(radio_puntos_1_2 < radio_circ_puntos):
                 res.insert([(indice_1, indice_2)], radio_puntos_1_2)
             if(radio_puntos_1_3 < radio_circ_puntos):
@@ -54,21 +54,25 @@ class AlfaComplejo:
     #     fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue')
     #     plt.plot(self.puntos[:,0], self.puntos[:,1], 'ko')
     #     plt.show()
-    def plot_alfa(self, K):
+    def plot_alfa(self, r):
         fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue' )
         c = np.ones(len(self.puntos))
-        complejoFiltrado = self.complejo.filtracion(K)
+
+        complejoFiltrado = cs.ComplejoSimplicial(self.complejo.filtracion(r))
         triangulos = complejoFiltrado.n_caras(2)
+
         cmap = matplotlib.colors.ListedColormap("limegreen")
-        plt.tripcolor(self.puntos[:,0], self.puntos[:,1], triangulos, c, edgecolor="k", lw=2, cmap=cmap)
+        if triangulos != [()]:
+            plt.tripcolor(self.puntos[:,0], self.puntos[:,1], triangulos, c, edgecolor="k", lw=2, cmap=cmap)
 
-        aristas = list()
-
+        for arista in complejoFiltrado.n_caras(1):
+            if not any(complejoFiltrado.es_cocara(arista, triangulo) for triangulo in triangulos):
+                extremos = self.puntos[list(arista)]
+                plt.plot(extremos[:, 0], extremos[:, 1], color="k", linewidth=2)
         plt.plot(self.puntos[:,0], self.puntos[:,1], 'ko')
         plt.show()
 
     def plot_all_alfa(self):
         for value in self.complejo.lista_umbrales():
-            k = self.complejo.filtracion(value)
-            self.plot_alfa(k)
+            self.plot_alfa(value)
             plt.show
