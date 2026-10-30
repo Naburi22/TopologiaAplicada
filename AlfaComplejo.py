@@ -16,17 +16,22 @@ class AlfaComplejo:
         delaunay = Delaunay(listaPuntos)
 
         for triangulo in delaunay.simplices:
+            indice_1 = int(triangulo[0])
+            indice_2 = int(triangulo[1])
+            indice_3 = int(triangulo[2])
+
             radio_puntos_1_2 = self.distancia_euclidea(self.puntos[triangulo[0]], self.puntos[triangulo[1]])/2
             radio_puntos_1_3 = self.distancia_euclidea(self.puntos[triangulo[0]], self.puntos[triangulo[2]])/2
             radio_puntos_2_3 = self.distancia_euclidea(self.puntos[triangulo[1]], self.puntos[triangulo[2]])/2
             radio_circ_puntos = self.radio_circunferencia(self.puntos[triangulo[0]], self.puntos[triangulo[1]], self.puntos[triangulo[2]])
+            
             if(radio_puntos_1_2 < radio_circ_puntos):
-                res.insert((triangulo[0], triangulo[1]), radio_puntos_1_2)
+                res.insert([(indice_1, indice_2)], radio_puntos_1_2)
             if(radio_puntos_1_3 < radio_circ_puntos):
-                res.insert((triangulo[0], triangulo[2]), radio_puntos_1_3)
+                res.insert([(indice_1, indice_3)], radio_puntos_1_3)
             if(radio_puntos_2_3 < radio_circ_puntos):
-                res.insert((triangulo[1], triangulo[2]), radio_puntos_2_3)
-            res.insert(triangulo, radio_circ_puntos)
+                res.insert([(indice_2, indice_3)], radio_puntos_2_3)
+            res.insert([(indice_1, indice_2, indice_3)], radio_circ_puntos)
 
         return res
 
@@ -43,7 +48,7 @@ class AlfaComplejo:
         return (a * b * c) / (4 * area)
     
     def area_triangulo(self, punto1, punto2, punto3):
-        return abs((punto2[0] - punto1[0]) * (punto3[1] - punto1[1]) - (punto2[1] - punto1[1]) * (punto3[0] - punto1[0])) / 2
+        return float(abs((punto2[0] - punto1[0]) * (punto3[1] - punto1[1]) - (punto2[1] - punto1[1]) * (punto3[0] - punto1[0]))) / 2
 
     # def plot_alfa(self):
     #     fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue')
@@ -52,8 +57,13 @@ class AlfaComplejo:
     def plot_alfa(self, K):
         fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue' )
         c = np.ones(len(self.puntos))
+        complejoFiltrado = self.complejo.filtracion(K)
+        triangulos = complejoFiltrado.n_caras(2)
         cmap = matplotlib.colors.ListedColormap("limegreen")
-        plt.tripcolor(self.puntos[:,0], self.puntos[:,1], self.complejo.filtracion(K), c, edgecolor="k", lw=2, cmap=cmap)
+        plt.tripcolor(self.puntos[:,0], self.puntos[:,1], triangulos, c, edgecolor="k", lw=2, cmap=cmap)
+
+        aristas = list()
+
         plt.plot(self.puntos[:,0], self.puntos[:,1], 'ko')
         plt.show()
 
