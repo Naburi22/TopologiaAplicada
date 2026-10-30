@@ -206,8 +206,9 @@ class ComplejoSimplicial:
         return matriz
 
     """
-    Al sumar primero por filas sabemos que la columna es todo 0, excepto el 1 que queremos mantener, por lo
-    que podemos recorrer la fila desde el índice de la diagonal y poner a 0 todos los 1 que encontremos.
+    Al sumar primero por filas sabemos que la columna es todo 0, excepto el 1
+    que queremos mantener, por lo que podemos recorrer la fila desde el índice
+    de la diagonal y poner a 0 todos los 1 que encontremos.
     """
     def sumar_columna_matriz(self, matriz, ind_diagonal, ind_columna_inicial):
         for ind_columna in range(ind_columna_inicial, len(matriz[0])):
@@ -236,7 +237,7 @@ class ComplejoSimplicial:
             b += 1
             pos = self.hay_unos(matriz, b, b)
             
-        return [matriz, b, len(matriz[0] - b)]
+        return [matriz, b, len(matriz[0]) - b]
 
     def hay_unos(self, matriz, f_inicial, col_inicial):
         for fila in range(f_inicial, len(matriz)):
