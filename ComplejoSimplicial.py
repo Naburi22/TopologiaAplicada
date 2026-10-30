@@ -157,7 +157,13 @@ class ComplejoSimplicial:
             if tau in self.mapaSimplices[key]:
                 return key
         return None
-    
+
+    def lista_umbrales(self):
+        res = list()
+        for value in self.mapaSimplices:
+            res.append(value)
+        return res
+
     def matriz_borde(self, p):
         n_caras_p = self.n_caras(p)
         n_caras_p_menos_1 = self.n_caras(p - 1)
