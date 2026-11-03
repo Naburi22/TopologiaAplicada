@@ -1,18 +1,20 @@
 import math
-from scipy.spatial import Delaunay, Voronoi, voronoi_plot_2d
-import matplotlib.pyplot as plt
+
 import matplotlib.colors
-import matplotlib as mpl
-import ComplejoSimplicial as cs
+import matplotlib.pyplot as plt
 import numpy as np
+from scipy.spatial import Delaunay, Voronoi, voronoi_plot_2d
+
+import ComplejoSimplicial as cs
+
 
 class AlfaComplejo:
     def __init__(self, listaPuntos):
         self.puntos = listaPuntos
-        self.complejo = self.crearComplejo(listaPuntos)
+        self.complejo = cs.ComplejoSimplicial([(i,) for i in range(len(listaPuntos))])
+        self.crearComplejo(listaPuntos)
     
     def crearComplejo (self, listaPuntos):
-        res = cs.ComplejoSimplicial([(i,) for i in range(len(listaPuntos))])
         delaunay = Delaunay(listaPuntos)
 
         for triangulo in delaunay.simplices:
@@ -26,14 +28,12 @@ class AlfaComplejo:
             radio_circ_puntos = self.radio_circunferencia(self.puntos[triangulo[0]], self.puntos[triangulo[1]], self.puntos[triangulo[2]])
 
             if(radio_puntos_1_2 < radio_circ_puntos):
-                res.insert([(indice_1, indice_2)], radio_puntos_1_2)
+                self.complejo.insert([(indice_1, indice_2)], radio_puntos_1_2)
             if(radio_puntos_1_3 < radio_circ_puntos):
-                res.insert([(indice_1, indice_3)], radio_puntos_1_3)
+                self.complejo.insert([(indice_1, indice_3)], radio_puntos_1_3)
             if(radio_puntos_2_3 < radio_circ_puntos):
-                res.insert([(indice_2, indice_3)], radio_puntos_2_3)
-            res.insert([(indice_1, indice_2, indice_3)], radio_circ_puntos)
-
-        return res
+                self.complejo.insert([(indice_2, indice_3)], radio_puntos_2_3)
+            self.complejo.insert([(indice_1, indice_2, indice_3)], radio_circ_puntos)
 
     def distancia_euclidea(self, punto1, punto2):
         return math.sqrt((punto1[0] - punto2[0])**2 + (punto1[1] - punto2[1])**2)
@@ -50,12 +50,20 @@ class AlfaComplejo:
     def area_triangulo(self, punto1, punto2, punto3):
         return float(abs((punto2[0] - punto1[0]) * (punto3[1] - punto1[1]) - (punto2[1] - punto1[1]) * (punto3[0] - punto1[0]))) / 2
 
-    # def plot_alfa(self):
-    #     fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue')
-    #     plt.plot(self.puntos[:,0], self.puntos[:,1], 'ko')
-    #     plt.show()
+    def filtracion(self, flotante):
+        return self.complejo.filtracion(flotante)
+    
+    def filtracion_completa(self):
+        return self.complejo.filtracion_completa()
+    
+    def umbral(self, tau):
+        return self.complejo.umbral(tau)
+
+    def lista_umbrales(self):
+        return self.complejo.lista_umbrales()
+    
     def plot_alfa(self, r):
-        fig = voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue' )
+        voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue' )
         c = np.ones(len(self.puntos))
 
         complejoFiltrado = cs.ComplejoSimplicial(self.complejo.filtracion(r))
@@ -75,4 +83,4 @@ class AlfaComplejo:
     def plot_all_alfa(self):
         for value in self.complejo.lista_umbrales():
             self.plot_alfa(value)
-            plt.show
+            plt.show()

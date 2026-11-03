@@ -32,8 +32,6 @@ class ComplejoSimplicial:
         n_caras = set()
         
         # Si no existen caras de esa dimensión devolvemos una lista con una tupla vacía.
-        # ! PREGUNTAR AL PROFE
-        # ? Sin esta comprobación n_caras(-1) devolvía lo mismo, lo que facilitó los cálculos para matriz_borde, pero hemos decidido añadirla para facilitar los cálculos en cualquier otro caso extremo, ¿tiene sentido?
         if n > self.dimension() or n < 0:
             n_caras.add(())
             return sorted(n_caras)
@@ -89,7 +87,7 @@ class ComplejoSimplicial:
     def euler(self):
         euler = 0
         
-        for i in range(self.dimension()):
+        for i in range(self.dimension()+1):
             euler += (-1)**i * len(self.n_caras(i))
         return euler
         
@@ -150,6 +148,13 @@ class ComplejoSimplicial:
         for key in self.mapaSimplices:
             if key <= flotante:
                 res += self.mapaSimplices[key]
+        return res
+    
+    def filtracion_completa(self):
+        res = list()
+        
+        for key in self.mapaSimplices:
+            res.append(self.mapaSimplices[key])
         return res
     
     def umbral(self, tau):
