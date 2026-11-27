@@ -150,13 +150,6 @@ class ComplejoSimplicial:
                 res += self.mapaSimplices[key]
         return res
     
-    def filtracion_completa(self):
-        res = list()
-        
-        for key in self.mapaSimplices:
-            res.append(self.mapaSimplices[key])
-        return res
-    
     def umbral(self, tau):
         for key in self.mapaSimplices:
             if tau in self.mapaSimplices[key]:
@@ -264,3 +257,33 @@ class ComplejoSimplicial:
         z = self.forma_normal_Smith(self.matriz_borde(p))[2]
         b = self.forma_normal_Smith(self.matriz_borde(p + 1))[1]
         return z - b
+    
+    def algoritmo_incremental(self):
+        if self.dimension() > 2:
+            print("El algoritmo incremental solo funciona para complejos contenidos en el plano.")
+            return [0, 0]
+        
+        b0, b1 = 0, 0
+        simplices = self.get_simplices()
+        n = ComplejoSimplicial()
+        
+        for i in range(len(simplices)):
+            componentes_conexas_previas = n.componentes_conexas()
+            n.insert([simplices[i]], float(i))
+            if sorted(n.get_simplices()) != sorted(self.caras()):
+                print("Error en la inserción del simplice: ", simplices[i])
+                return [0, 0]
+            
+            p = len(simplices[i]) - 1
+            if p == 0:
+                b0 += 1
+            elif p == 2:
+                b1 -= 1
+            else:
+                componentes_conexas = n.componentes_conexas()
+                if componentes_conexas > componentes_conexas_previas:
+                    b0 -= 1
+                else:
+                    b1 += 1
+        
+        return [b0, b1]

@@ -5,13 +5,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.spatial import Delaunay, Voronoi, voronoi_plot_2d
 
-import ComplejoSimplicial as cs
+import ComplejoSimplicial
 
 
 class AlfaComplejo:
     def __init__(self, listaPuntos):
         self.puntos = listaPuntos
-        self.complejo = cs.ComplejoSimplicial([(i,) for i in range(len(listaPuntos))])
+        self.complejo = ComplejoSimplicial([(i,) for i in range(len(listaPuntos))])
         self.crearComplejo(listaPuntos)
     
     def crearComplejo (self, listaPuntos):
@@ -29,16 +29,22 @@ class AlfaComplejo:
 
             if(radio_puntos_1_2 < radio_circ_puntos):
                 self.complejo.insert([(indice_1, indice_2)], radio_puntos_1_2)
+            else:
+                self.complejo.insert([(indice_1, indice_2)], radio_circ_puntos)
             if(radio_puntos_1_3 < radio_circ_puntos):
                 self.complejo.insert([(indice_1, indice_3)], radio_puntos_1_3)
+            else:
+                self.complejo.insert([(indice_1, indice_3)], radio_circ_puntos)
             if(radio_puntos_2_3 < radio_circ_puntos):
                 self.complejo.insert([(indice_2, indice_3)], radio_puntos_2_3)
+            else:
+                self.complejo.insert([(indice_2, indice_3)], radio_circ_puntos)
             self.complejo.insert([(indice_1, indice_2, indice_3)], radio_circ_puntos)
 
     def distancia_euclidea(self, punto1, punto2):
         return math.sqrt((punto1[0] - punto2[0])**2 + (punto1[1] - punto2[1])**2)
     
-    # TODO: Los tres puntos pueden estar alineados, pero sabiendo qué va a entrar como parámetro se sabe que no va a ocurrir. Si quieres añadir robustez, adelante.
+    # Los tres puntos pueden estar alineados, pero sabiendo que solo entran triángulos como parámetro se sabe que no va a ocurrir.
     def radio_circunferencia(self, punto1, punto2, punto3):
         a = self.distancia_euclidea(punto1, punto2)
         b = self.distancia_euclidea(punto1, punto3)
@@ -53,8 +59,8 @@ class AlfaComplejo:
     def filtracion(self, flotante):
         return self.complejo.filtracion(flotante)
     
-    def filtracion_completa(self):
-        return self.complejo.filtracion_completa()
+    def filtracon_completa(self):
+        return self.complejo.getSimplices()
     
     def umbral(self, tau):
         return self.complejo.umbral(tau)
@@ -66,7 +72,7 @@ class AlfaComplejo:
         voronoi_plot_2d(Voronoi(self.puntos), show_vertices=False, line_width=2, line_colors='blue' )
         c = np.ones(len(self.puntos))
 
-        complejoFiltrado = cs.ComplejoSimplicial(self.complejo.filtracion(r))
+        complejoFiltrado = ComplejoSimplicial(self.complejo.filtracion(r))
         triangulos = complejoFiltrado.n_caras(2)
 
         cmap = matplotlib.colors.ListedColormap("limegreen")
@@ -84,3 +90,6 @@ class AlfaComplejo:
         for value in self.complejo.lista_umbrales():
             self.plot_alfa(value)
             plt.show()
+    
+    def pares_nacimiento_muerte(self):
+        pass
