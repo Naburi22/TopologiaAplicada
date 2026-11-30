@@ -287,3 +287,58 @@ class ComplejoSimplicial:
                     b1 += 1
         
         return [b0, b1]
+    
+    def trasponer_matriz(self, matriz):
+        res = []
+        for j in range(len(matriz[0])):
+            columna = []
+            for i in range(len(matriz)):
+                columna.append(matriz[i][j])
+            res.append(columna)
+        return res
+    
+    def print_matriz_por_columnas(self, matriz):
+        self.print_matriz(self.trasponer_matriz(matriz))
+    
+    def algoritmo_matricial(self):
+        matriz_borde = self.matriz_borde_generalizado()
+        return self.reducir_por_suma_de_columnas(matriz_borde)
+    
+    def matriz_borde_generalizado(self):
+        lista_simplices = self.get_simplices()
+        matriz = []
+        for ind_columna in range(len(lista_simplices)):
+            columna = []
+            for ind_fila in range(len(lista_simplices)):
+                if self.es_cocara(lista_simplices[ind_fila], lista_simplices[ind_columna]) and len(lista_simplices[ind_fila]) == len(lista_simplices[ind_columna]) - 1:
+                    columna.append(1)
+                else:
+                    columna.append(0)
+            matriz.append(columna)
+        return matriz
+
+    def reducir_por_suma_de_columnas(self, matriz):
+        n = len(matriz)
+        lows = [-1] * n
+        j = 0
+        while j < n:
+            low = self.encontrar_low(matriz[j])
+            if low in lows and low != -1:
+                k = lows.index(low)
+                matriz[j] = self.sumar_columnas(matriz[j], matriz[k])
+            else:
+                lows[j] = low
+                j += 1
+        
+        return (matriz, lows)
+    
+    def encontrar_low(self, columna):
+        for i in range(len(columna)-1, -1, -1):
+            if columna[i] == 1:
+                return i
+        return -1
+    
+    def sumar_columnas(self, col1, col2):
+        for i in range(len(col1)):
+            col1[i] = self.suma_z2(col1[i], col2[i])
+        return col1
