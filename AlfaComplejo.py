@@ -19,26 +19,20 @@ class AlfaComplejo:
         delaunay = Delaunay(listaPuntos)
 
         for triangulo in delaunay.simplices:
-            indice_1, indice_2, indice_3 = sorted(int(indice) for indice in triangulo)
+            indice_0, indice_1, indice_2 = sorted(int(indice) for indice in triangulo)
 
-            radio_puntos_1_2 = self.distancia_euclidea(self.puntos[triangulo[0]], self.puntos[triangulo[1]])/2
-            radio_puntos_1_3 = self.distancia_euclidea(self.puntos[triangulo[0]], self.puntos[triangulo[2]])/2
-            radio_puntos_2_3 = self.distancia_euclidea(self.puntos[triangulo[1]], self.puntos[triangulo[2]])/2
-            radio_circ_puntos = self.radio_circunferencia(self.puntos[triangulo[0]], self.puntos[triangulo[1]], self.puntos[triangulo[2]])
-
-            if(radio_puntos_1_2 < radio_circ_puntos):
-                self.complejo.insert([(indice_1, indice_2)], radio_puntos_1_2)
-            else:
-                self.complejo.insert([(indice_1, indice_2)], radio_circ_puntos)
-            if(radio_puntos_1_3 < radio_circ_puntos):
-                self.complejo.insert([(indice_1, indice_3)], radio_puntos_1_3)
-            else:
-                self.complejo.insert([(indice_1, indice_3)], radio_circ_puntos)
-            if(radio_puntos_2_3 < radio_circ_puntos):
-                self.complejo.insert([(indice_2, indice_3)], radio_puntos_2_3)
-            else:
-                self.complejo.insert([(indice_2, indice_3)], radio_circ_puntos)
-            self.complejo.insert([(indice_1, indice_2, indice_3)], radio_circ_puntos)
+            radio_circ_puntos = self.radio_circunferencia(self.puntos[indice_0], self.puntos[indice_1], self.puntos[indice_2])
+            self.complejo.insert([(indice_0, indice_1, indice_2)], radio_circ_puntos)
+            
+            #TODO: Insertar aristas en el complejo.
+            longitud_arista_01 = self.distancia_euclidea(self.puntos[indice_0], self.puntos[indice_1])
+            # Calcular el punto medio de la arista, si hay algún punto de la lista de puntos que se encuentre a menor distancia que la mitad de la longitud de la arista, la arista se inserta con el circunradio de los tres puntos, si no, se inserta con la mitad de la longitud de la arista como radio.
+            
+            longitud_arista_02 = self.distancia_euclidea(self.puntos[indice_0], self.puntos[indice_2])
+            
+            
+            longitud_arista_12 = self.distancia_euclidea(self.puntos[indice_1], self.puntos[indice_2])
+            
 
     def distancia_euclidea(self, punto1, punto2):
         return math.sqrt((punto1[0] - punto2[0])**2 + (punto1[1] - punto2[1])**2)
@@ -137,13 +131,31 @@ class AlfaComplejo:
             print("Ambas listas de intervalos están vacías.")
             return
 
-        # Recopilar todos los valores finitos para calcular la escala del gráfico
         todos_los_pares = list(dim0) + list(dim1)
-        finitos = [val for b, d in todos_los_pares for val in (b, d) if val != float("inf")]
+        finitos = [
+            val for b, d in todos_los_pares
+            for val in (b, d)
+            if math.isfinite(val)
+        ]
+        hay_infinito = any(math.isinf(d) for _, d in todos_los_pares)
 
-        max_val = 10.0
-        min_val = 0.0
-        pos_infinito = max_val * 0.95
+        dato_min = min(finitos)
+        dato_max = max(finitos)
+        margen = max((dato_max - dato_min) * 0.05, abs(dato_max) * 0.05, 1e-9)
+
+        min_val = max(0.0, dato_min - margen)
+        max_val = dato_max + margen
+        pos_infinito = dato_max + margen * 0.5
+        
+        pares_por_punto = {}
+        for dimension, pares in (("H0", dim0), ("H1", dim1)):
+            for nacimiento, muerte in pares:
+                y = pos_infinito if math.isinf(muerte) else muerte
+                clave = (float(nacimiento), float(y))
+                texto_muerte = "∞" if math.isinf(muerte) else f"{muerte:.4g}"
+                pares_por_punto.setdefault(clave, []).append(
+                    f"{dimension}: ({nacimiento:.4g}, {texto_muerte})"
+                )
 
         fig, ax = plt.subplots(figsize=(6, 6))
 
@@ -153,23 +165,25 @@ class AlfaComplejo:
             [min_val, max_val],
             "k--",
             alpha=0.6,
-            label="Diagonal (y = x)",
         )
 
         # Línea superior para representar el infinito
-        ax.axhline(
-            y=pos_infinito,
-            color="gray",
-            linestyle=":",
-            alpha=0.8,
-            label="Infinito (∞)",
-        )
+        if hay_infinito:
+            ax.axhline(
+                y=pos_infinito,
+                color="gray",
+                linestyle=":",
+                alpha=0.8,
+                label="Infinito (∞)",
+            )
 
+        colecciones = []
+        
         # Graficar Dimensión 0 (H0)
         if dim0:
             b0 = [b for b, d in dim0]
             d0 = [d if d != float("inf") else pos_infinito for b, d in dim0]
-            ax.scatter(
+            scatter_h0 = ax.scatter(
                 b0,
                 d0,
                 color="#1f77b4",
@@ -178,12 +192,13 @@ class AlfaComplejo:
                 alpha=0.85,
                 zorder=3,
             )
+            colecciones.append(scatter_h0)
 
         # Graficar Dimensión 1 (H1)
         if dim1:
             b1 = [b for b, d in dim1]
             d1 = [d if d != float("inf") else pos_infinito for b, d in dim1]
-            ax.scatter(
+            scatter_h1 = ax.scatter(
                 b1,
                 d1,
                 color="#ff7f0e",
@@ -192,6 +207,7 @@ class AlfaComplejo:
                 alpha=0.85,
                 zorder=3,
             )
+            colecciones.append(scatter_h1)
 
         ax.set_xlim(min_val, max_val)
         ax.set_ylim(min_val, max_val)
@@ -200,8 +216,144 @@ class AlfaComplejo:
         ax.set_title(titulo)
         ax.legend(loc="lower right")
         ax.grid(True, linestyle="--", alpha=0.4)
+        
+        tooltip = ax.annotate(
+            "",
+            xy=(0, 0),
+            xytext=(12, 12),
+            textcoords="offset points",
+            bbox=dict(boxstyle="round", fc="white", alpha=0.9),
+            arrowprops=dict(arrowstyle="->"),
+        )
+        tooltip.set_visible(False)
+
+        def mostrar_pares(event):
+            if event.inaxes == ax:
+                for scatter in colecciones:
+                    dentro, indices = scatter.contains(event)
+                    if dentro:
+                        indice = indices["ind"][0]
+                        x, y = scatter.get_offsets()[indice]
+                        clave = (float(x), float(y))
+                        tooltip.xy = clave
+                        tooltip.set_text("\n".join(pares_por_punto[clave]))
+                        tooltip.set_visible(True)
+                        fig.canvas.draw_idle()
+                        return
+
+            if tooltip.get_visible():
+                tooltip.set_visible(False)
+                fig.canvas.draw_idle()
+
+        fig.canvas.mpl_connect("motion_notify_event", mostrar_pares)
+        
         plt.tight_layout()
         plt.show()
     
-    def plot_codigo_de_barras(self):
-        pass
+    # TODO: Hacer el diagrama más legible.
+    # def plot_codigo_de_barras(self, titulo="Código de barras"):
+    #     dim0, dim1 = self.pares_nacimiento_muerte()
+
+    #     if not dim0 and not dim1:
+    #         print("Ambas listas de intervalos están vacías.")
+    #         return
+
+    #     intervalos = []
+    #     for dimension, pares in (("H0", dim0), ("H1", dim1)):
+    #         for numero, (nacimiento, muerte) in enumerate(pares, start=1):
+    #             intervalos.append((dimension, numero, nacimiento, muerte))
+
+    #     finitos = [
+    #         valor
+    #         for _, _, nacimiento, muerte in intervalos
+    #         for valor in (nacimiento, muerte)
+    #         if math.isfinite(valor)
+    #     ]
+
+    #     dato_min = min(finitos)
+    #     dato_max = max(finitos)
+    #     margen = max((dato_max - dato_min) * 0.05, abs(dato_max) * 0.05, 1e-9)
+
+    #     min_val = max(0.0, dato_min - margen)
+    #     max_val = dato_max + margen
+    #     pos_infinito = dato_max + margen * 0.7
+
+    #     colores = {"H0": "#1f77b4", "H1": "#ff7f0e"}
+    #     fig, ax = plt.subplots(figsize=(8, max(4, len(intervalos) * 0.35 + 1)))
+    #     barras = []
+
+    #     for posicion, (dimension, numero, nacimiento, muerte) in enumerate(intervalos):
+    #         es_infinito = math.isinf(muerte)
+    #         extremo = pos_infinito if es_infinito else muerte
+    #         color = colores[dimension]
+
+    #         linea, = ax.plot(
+    #             [nacimiento, extremo],
+    #             [posicion, posicion],
+    #             color=color,
+    #             linewidth=3,
+    #             marker="|",
+    #             markersize=9,
+    #             picker=6,
+    #         )
+    #         barras.append(
+    #             (linea, dimension, numero, nacimiento, muerte, posicion, extremo)
+    #         )
+
+    #         if es_infinito:
+    #             ax.annotate(
+    #                 "",
+    #                 xy=(extremo, posicion),
+    #                 xytext=(extremo - margen * 0.2, posicion),
+    #                 arrowprops={"arrowstyle": "->", "color": color},
+    #             )
+
+    #     ax.set_xlim(min_val, max_val)
+    #     ax.set_ylim(-0.5, len(intervalos) - 0.5)
+    #     ax.set_yticks(range(len(intervalos)))
+    #     ax.set_yticklabels(
+    #         [f"{dimension} {numero}" for dimension, numero, _, _ in intervalos]
+    #     )
+    #     ax.set_xlabel("Filtración")
+    #     ax.set_ylabel("Intervalo")
+    #     ax.set_title(titulo)
+    #     ax.grid(axis="x", linestyle="--", alpha=0.4)
+
+    #     for dimension, color in colores.items():
+    #         if any(intervalo[0] == dimension for intervalo in intervalos):
+    #             ax.plot([], [], color=color, linewidth=3, label=dimension)
+    #     ax.legend(loc="best")
+
+    #     tooltip = ax.annotate(
+    #         "",
+    #         xy=(0, 0),
+    #         xytext=(12, 12),
+    #         textcoords="offset points",
+    #         bbox=dict(boxstyle="round", fc="white", alpha=0.9),
+    #         arrowprops=dict(arrowstyle="->"),
+    #     )
+    #     tooltip.set_visible(False)
+
+    #     def mostrar_intervalo(event):
+    #         if event.inaxes == ax:
+    #             for linea, dimension, numero, nacimiento, muerte, y, extremo in barras:
+    #                 dentro, _ = linea.contains(event)
+    #                 if dentro:
+    #                     texto_muerte = "∞" if math.isinf(muerte) else f"{muerte:.4g}"
+    #                     tooltip.xy = (extremo, y)
+    #                     tooltip.set_text(
+    #                         f"{dimension} {numero}: "
+    #                         f"[{nacimiento:.4g}, {texto_muerte})"
+    #                     )
+    #                     tooltip.set_visible(True)
+    #                     fig.canvas.draw_idle()
+    #                     return
+
+    #         if tooltip.get_visible():
+    #             tooltip.set_visible(False)
+    #             fig.canvas.draw_idle()
+
+    #     fig.canvas.mpl_connect("motion_notify_event", mostrar_intervalo)
+
+    #     plt.tight_layout()
+    #     plt.show()
