@@ -61,7 +61,7 @@ class AlfaComplejo:
     def filtracion(self, flotante):
         return self.complejo.filtracion(flotante)
     
-    def filtracon_completa(self):
+    def filtracion_completa(self):
         return self.complejo.get_simplices()
     
     def umbral(self, tau):
