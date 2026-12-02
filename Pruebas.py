@@ -3,7 +3,7 @@ import numpy as np
 import AlfaComplejo as ac
 
 
-def circulo_relleno(n_puntos, radio=1.0, centro=(0.0, 0.0), ruido=0.02, semilla=None):
+def circulo_relleno(n_puntos, radio=1.0, centro=(0.0, 0.0), ruido=0.01, semilla=None):
     """Puntos repartidos uniformemente dentro de un círculo, más ruido gaussiano.
 
     Devuelve un array de forma (n_puntos, 2): cada fila es un punto (x, y).
@@ -67,11 +67,17 @@ def clusters(n_clusters, puntos_por_cluster, extension=5.0, desviacion=0.3, semi
     # Unimos todos los grupos en un único array
     return np.vstack(grupos)
 
-# circulo = ac.AlfaComplejo(circulo_relleno(100, radio=2, ruido=0.05, semilla=1))
+# circulo = ac.AlfaComplejo(circulo_relleno(50, radio=2, ruido=0.05, semilla=1))
 # circulo.plot_alfa(10.0)
 # circulo.plot_diagrama_persistencia()
+# circulo.plot_codigo_de_barras()
 
-petalos = ac.AlfaComplejo(flor(2, 50, radio=2, ruido=0.05, semilla=1))
+petalos = ac.AlfaComplejo(flor(2, 100, radio=1, ruido=0.05, semilla=67))
 petalos.plot_alfa(10.0)
 petalos.plot_diagrama_persistencia()
 petalos.plot_codigo_de_barras()
+
+# componentes = ac.AlfaComplejo(clusters(3, 30, extension=5.0, desviacion=0.05, semilla=1))
+# componentes.plot_alfa(10.0)
+# componentes.plot_diagrama_persistencia()
+# componentes.plot_codigo_de_barras()
