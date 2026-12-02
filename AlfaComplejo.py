@@ -24,27 +24,19 @@ class AlfaComplejo:
         for triangulo in delaunay.simplices:
             indice_0, indice_1, indice_2 = sorted(int(indice) for indice in triangulo)
 
-            radio_circ_puntos = self.radio_circunferencia(
-                self.puntos[indice_0],
-                self.puntos[indice_1],
-                self.puntos[indice_2]
-            )
+            radio_circ_puntos = self.radio_circunferencia(self.puntos[indice_0], self.puntos[indice_1], self.puntos[indice_2])
             self.complejo.insert([(indice_0, indice_1, indice_2)], radio_circ_puntos)
             
-            for u, v, w in [
-                (indice_0, indice_1, indice_2),
-                (indice_0, indice_2, indice_1),
-                (indice_1, indice_2, indice_0)
-                ]:
+            for u, v, w in [(indice_0, indice_1, indice_2), (indice_0, indice_2, indice_1), (indice_1, indice_2, indice_0)]:
                 mapa_aristas.setdefault((u, v), []).append((w, radio_circ_puntos))
         
         # Insertamos las aristas en el complejo.
-        for (u, v), candidatos in mapa_aristas.items():
+        for ((u, v), circunradios) in mapa_aristas.items():
             longitud_arista = self.distancia_euclidea(self.puntos[u], self.puntos[v])
             punto_medio = (self.puntos[u] + self.puntos[v]) / 2
             
             radios_candidatos = []
-            for w, radio in candidatos:
+            for (w, radio) in circunradios:
                 if self.distancia_euclidea(self.puntos[w], punto_medio) < longitud_arista / 2:
                     radios_candidatos.append(radio)
 
